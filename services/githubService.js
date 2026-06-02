@@ -24,7 +24,9 @@ class GitHubService {
       if (error.response?.status === 404) {
         throw new Error('User not found');
       }
-      throw new Error(`GitHub API error: ${error.message}`);
+      const detail = error.response?.data?.message || error.message;
+      const tokenPresent = !!process.env.GITHUB_TOKEN;
+      throw new Error(`GitHub API error: ${detail} | token_present: ${tokenPresent}`);
     }
   }
 
