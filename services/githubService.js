@@ -4,19 +4,20 @@ require('dotenv').config();
 class GitHubService {
   constructor() {
     this.baseURL = 'https://api.github.com';
-    this.headers = {
-      'Accept': 'application/vnd.github.v3+json'
-    };
-    
+  }
+
+  getHeaders() {
+    const headers = { 'Accept': 'application/vnd.github.v3+json' };
     if (process.env.GITHUB_TOKEN) {
-      this.headers['Authorization'] = `token ${process.env.GITHUB_TOKEN}`;
+      headers['Authorization'] = `Bearer ${process.env.GITHUB_TOKEN}`;
     }
+    return headers;
   }
 
   async getUserProfile(username) {
     try {
       const response = await axios.get(`${this.baseURL}/users/${username}`, {
-        headers: this.headers
+        headers: this.getHeaders()
       });
       return response.data;
     } catch (error) {
@@ -30,7 +31,7 @@ class GitHubService {
   async getUserRepos(username) {
     try {
       const response = await axios.get(`${this.baseURL}/users/${username}/repos`, {
-        headers: this.headers,
+        headers: this.getHeaders(),
         params: {
           per_page: 100,
           sort: 'updated'
